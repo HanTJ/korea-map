@@ -4,7 +4,7 @@
 
 **바로 보기: https://hantj.github.io/korea-map/**
 
-이 저장소의 `data/joseon.json`과 `data/roads.json`은 비영리 조건으로 받은 자료를 가공한 것이다. 영리·업무용으로 쓰거나 원자료를 다시 배포하면 안 된다(아래 사용 조건 참고).
+이 저장소의 `data/joseon.json`과 `data/roads.json`은 역지사지의 「조선시대 행정구역 DB」를 가공한 것이며 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko)으로 제공한다. 영리·업무용은 역지사지와 먼저 협의해야 한다. 바꾼 내용과 조건은 [data/LICENSE.md](data/LICENSE.md)에 있다.
 
 ## 실행
 
@@ -80,5 +80,5 @@ node tools/serve.mjs            # http://localhost:8790
 - ESA WorldCover 2021, CC BY 4.0
 - OpenStreetMap 기여자: 봉우리 위치와 높이(`tools/peaks.json`), ODbL
 - NASA GIBS: Blue Marble, Landsat WELD, HLS
-- 「조선시대 행정구역 DB」, 2026년 1월 기준, 역지사지(https://www.hisgeo.info), 비영리 사용·출처 표기
+- 「조선시대 행정구역 DB」, 2026년 1월 기준, 역지사지(https://www.hisgeo.info), CC BY-NC-SA 4.0, 가공함([data/LICENSE.md](data/LICENSE.md))
 - Poly Haven 나무·지표 텍스처, CC0
