@@ -1,0 +1,8 @@
+.claude/
+__pycache__/
+node_modules/
+*.xlsx
+*.shp
+*.dbf
+.DS_Store
+Thumbs.db

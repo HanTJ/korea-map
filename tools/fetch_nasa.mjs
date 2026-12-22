@@ -1,0 +1,14 @@
+// NASA GIBS(퍼블릭 도메인): Blue Marble 색 기준, Landsat WELD 30m 보충, HLS 맑은 날 섬 영상. 사용: node fetch_nasa.mjs <cache> <ref|weld|isles>
+import fs from 'node:fs';import path from 'node:path';
+const [,,C,PH]=process.argv;const G='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';const J=[];
+const cfg=JSON.parse(fs.readFileSync(new URL('./region.json',import.meta.url))),R=cfg.z7,l11=JSON.parse(fs.readFileSync(C+'/land11.json'));
+const uni=k=>[...new Set(l11.map(([x,y])=>(x>>k)+'_'+(y>>k)))].map(s=>s.split('_').map(Number));
+const weld=(y,z,a,b)=>J.push([`w${y}/${z}/${a}_${b}`,`${G}Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/${y}-12-01/GoogleMapsCompatible_Level12/${z}/${b}/${a}.jpg`]);
+if(PH==='ref'){for(let x=R.x0*2;x<(R.x1+1)*2;x++)for(let y=R.y0*2;y<(R.y1+1)*2;y++)J.push([`bm/8/${x}_${y}`,`${G}BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/8/${y}/${x}.jpg`]);for(const[x,y]of uni(2))for(const q of[1999,2000])weld(q,9,x,y)}
+if(PH==='weld')for(const[q,z,x,y]of JSON.parse(fs.readFileSync(C+'/weld_need.json')))weld(q,z,x,y);
+if(PH==='isles'){const ll=(la,lo,z)=>{const n=2**z,r=la*Math.PI/180;return[Math.floor((lo+180)/360*n),Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)]};
+ for(const[n,la,lo]of[['ulleung',37.505,130.865],['dokdo',37.2415,131.866],['hongdo',34.69,125.2],['heuksan',34.68,125.43]]){const[x,y]=ll(la,lo,10);for(const yr of[2022,2023,2024,2025])for(let d=0;d<130;d++){const t=new Date(Date.UTC(yr,4,10)+d*864e5).toISOString().slice(0,10);J.push([`hls/${n}/${t}_${x}_${y}`,`${G}HLS_S30_Nadir_BRDF_Adjusted_Reflectance/default/${t}/GoogleMapsCompatible_Level12/10/${y}/${x}.png`])}}}
+if(PH==='isles12'){const D={ulleung:['2022-09-08',37.505,130.865],dokdo:['2022-05-26',37.2415,131.866],hongdo:['2023-09-09',34.69,125.2],heuksan:['2024-08-29',34.68,125.43],jeju:['2022-04-27',33.375,126.55,5,4]};for(const n in D){const[t,la,lo,ex=1,ey=1]=D[n],N=4096,r=la*Math.PI/180,x=Math.floor((lo+180)/360*N),y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*N);for(let a=-ex;a<=ex;a++)for(let b=-ey;b<=ey;b++)J.push([`hls12/${n}/12/${x+a}_${y+b}`,`${G}HLS_S30_Nadir_BRDF_Adjusted_Reflectance/default/${t}/GoogleMapsCompatible_Level12/12/${y+b}/${x+a}.png`])}}
+const T=J.filter(([f])=>!fs.existsSync(C+'/'+f));for(const[f]of T)fs.mkdirSync(path.dirname(C+'/'+f),{recursive:true});let n=0,b=0,miss=0,bad=0;const t0=Date.now(),lim=95e3;
+await Promise.all([...Array(28)].map(async()=>{while(T.length&&Date.now()-t0<lim){const[f,u]=T.pop();for(let t=0;t<3;t++)try{const r=await fetch(u,{signal:AbortSignal.timeout(20000)});if(r.status===404||r.status===400){miss++;fs.writeFileSync(C+'/'+f,'');break}if(!r.ok)throw 1;const d=Buffer.from(await r.arrayBuffer());fs.writeFileSync(C+'/'+f,d);b+=d.length;n++;break}catch{if(t===2)bad++}}}));
+console.log(PH,'ok',n,'miss',miss,'fail',bad,'left',T.length,(b/1e6).toFixed(1)+'MB',((Date.now()-t0)/1e3|0)+'s');
